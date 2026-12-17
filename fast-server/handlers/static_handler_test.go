@@ -50,17 +50,17 @@ func TestStaticServing(t *testing.T) {
 	cases := []struct {
 		path, wantBody, wantCache string
 	}{
-		{"/", "root spa", "public, max-age=3600"},
-		{"/index.html", "root spa", "public, max-age=3600"},
+		{"/", "root spa", "no-cache"},
+		{"/index.html", "root spa", "no-cache"},
 		{"/robots.txt", "User-agent", ""},
 		{"/assets/app.3f9c.js", "console.log", "public, max-age=31536000, immutable"},
 		// pre-rendered deep links: directory index and <path>.html beat the SPA fallback
-		{"/docs", "docs index", "public, max-age=3600"}, // a directory index.html is an entry point too
-		{"/docs/", "docs index", "public, max-age=3600"},
+		{"/docs", "docs index", "no-cache"}, // a directory index.html is an entry point too
+		{"/docs/", "docs index", "no-cache"},
 		{"/docs/guide", "docs guide", ""},
 		{"/about", "about page", ""},
 		// SPA fallback for unknown client-side routes
-		{"/settings/profile", "root spa", "public, max-age=3600"},
+		{"/settings/profile", "root spa", "no-cache"},
 	}
 	for _, tc := range cases {
 		rec := serveStatic(t, root, tc.path)

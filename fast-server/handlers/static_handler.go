@@ -11,8 +11,11 @@ import (
 // setCacheControl picks a caching policy by file kind so SPA redeploys are
 // picked up promptly while content-hashed assets stay cached:
 //   - index.html: the only unhashed entry point (it names the current asset
-//     hashes), so it must not be cached indefinitely. A 1h max-age means a
-//     redeploy propagates within the hour without revalidating every request.
+//     hashes), so a browser asks again every time: "no-cache" lets it keep
+//     its copy but only use it after the server says it is still current (a
+//     304 when nothing changed). With a max-age, a browser used its old copy
+//     for that long after a redeploy, asked for scripts the redeploy had
+//     replaced, and showed a blank page (eggrun.ai, 2026-12-17).
 //   - /assets/*: content-hashed build output — the filename changes whenever
 //     the bytes change, so it's safe to cache for a year, immutable.
 func setCacheControl(c echo.Context, path string) {
@@ -24,7 +27,7 @@ func setCacheControl(c echo.Context, path string) {
 	ApplySecurityHeaders(c.Response().Header(), RequestIsHTTPS(c))
 	switch {
 	case strings.HasSuffix(path, "index.html"):
-		c.Response().Header().Set("Cache-Control", "public, max-age=3600")
+		c.Response().Header().Set("Cache-Control", "no-cache")
 	case strings.Contains(filepath.ToSlash(path), "/assets/"):
 		c.Response().Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 	}
